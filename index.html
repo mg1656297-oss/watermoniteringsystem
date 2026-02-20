@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Water Monitoring System</title>
+<style>
+body {
+    font-family: Arial;
+    background:#0f172a;
+    color:white;
+    text-align:center;
+}
+.card {
+    background:#1e293b;
+    margin:20px;
+    padding:20px;
+    border-radius:15px;
+    display:inline-block;
+    width:250px;
+}
+h2 { color:#38bdf8; }
+.alert { color:red; font-size:22px; }
+.normal { color:lightgreen; }
+</style>
+</head>
+
+<body>
+
+<h1>💧 Water Monitoring Dashboard</h1>
+
+<div class="card">
+<h2>Main Flow</h2>
+<p id="main">0 L</p>
+</div>
+
+<div class="card">
+<h2>House 1</h2>
+<p id="h1">0 L</p>
+</div>
+
+<div class="card">
+<h2>House 2</h2>
+<p id="h2">0 L</p>
+</div>
+
+<div class="card">
+<h2>Leak Status</h2>
+<p id="leak" class="normal">NONE</p>
+</div>
+
+<div class="card">
+<h2>Pump</h2>
+<p id="pump">ON</p>
+</div>
+
+<script>
+
+const DEVICE_ID = "0d668640-0e88-11f1-90fa-e1d5a16c5c86";
+const TOKEN = "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJtZzE2NTYyOTdAZ21haWwuY29tIiwidXNlcklkIjoiYjhkMjliYTAtMGU4Ny0xMWYxLWFiNmMtMjEyZTU4MjcwNTRkIiwic2NvcGVzIjpbIlRFTkFOVF9BRE1JTiJdLCJzZXNzaW9uSWQiOiIxMDRiNGQ1My0yY2JmLTRkN2ItODJkOC01ZWM1NGI5ZmVkOWMiLCJleHAiOjE3NzE2Mzk5NjIsImlzcyI6InRoaW5nc2JvYXJkLmNsb3VkIiwiaWF0IjoxNzcxNjExMTYyLCJmaXJzdE5hbWUiOiJHYWdhbmEiLCJsYXN0TmFtZSI6Ik0iLCJlbmFibGVkIjp0cnVlLCJpc1B1YmxpYyI6ZmFsc2UsImlzQmlsbGluZ1NlcnZpY2UiOmZhbHNlLCJwcml2YWN5UG9saWN5QWNjZXB0ZWQiOnRydWUsInRlcm1zT2ZVc2VBY2NlcHRlZCI6dHJ1ZSwidGVuYW50SWQiOiJiOGIxYTYyMC0wZTg3LTExZjEtYWI2Yy0yMTJlNTgyNzA1NGQiLCJjdXN0b21lcklkIjoiMTM4MTQwMDAtMWRkMi0xMWIyLTgwODAtODA4MDgwODA4MDgwIn0.86gRVgQu0u5et3GaOwIEQHSa0xuNWEd3XF16Y2Y-glT7Ka5l6-mT3vN5O-cNiGwBVxiYtV9xzlAQtCDXt0009g";
+
+async function getData(){
+
+let res = await fetch(
+`https://thingsboard.cloud/api/plugins/telemetry/DEVICE/${DEVICE_ID}/values/timeseries`,
+{
+headers: {
+"X-Authorization": "Bearer " + TOKEN
+}
+});
+
+let data = await res.json();
+
+let main = data.main_water_l?.[0]?.value || 0;
+let h1   = data.house1_water_l?.[0]?.value || 0;
+let h2   = data.house2_water_l?.[0]?.value || 0;
+let leak = data.leak_detected?.[0]?.value || false;
+let pump = data.pump_status?.[0]?.value || true;
+
+document.getElementById("main").innerHTML = main + " L";
+document.getElementById("h1").innerHTML = h1 + " L";
+document.getElementById("h2").innerHTML = h2 + " L";
+
+if(leak == true){
+document.getElementById("leak").innerHTML = "🚨 LEAK DETECTED";
+document.getElementById("leak").className="alert";
+}
+else{
+document.getElementById("leak").innerHTML = "NORMAL";
+document.getElementById("leak").className="normal";
+}
+
+document.getElementById("pump").innerHTML = pump ? "ON" : "OFF";
+
+}
+
+setInterval(getData,3000);
+
+</script>
+
+</body>
+</html>
